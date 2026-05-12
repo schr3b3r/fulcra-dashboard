@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fulcra Dashboard</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; background: #f9f9f9; }
+        h1 { color: #333; }
+        .card { background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <h1>Fulcra Calendar & Heart Rate Dashboard</h1>
+    <div id="app">Loading data...</div>
+    <script>
+        fetch('data.json').then(r => r.json()).then(data => {
+            const hrCount = data.heartRate.length;
+            const eventCount = data.calendar.length;
+            
+            let html = `<div class="card"><h2>Summary</h2>
+                <p>Heart Rate Records (Last 1 Day): ${hrCount}</p>
+                <p>Calendar Events: ${eventCount}</p>
+            </div>`;
+            
+            html += `<div class="card"><h2>Recent Heart Rate</h2><ul>`;
+            data.heartRate.slice(0, 10).forEach(hr => {
+                html += `<li>${new Date(hr.start_date).toLocaleString()}: ${hr.value} ${hr.unit}</li>`;
+            });
+            html += `</ul></div>`;
+            
+            html += `<div class="card"><h2>Calendar Events</h2><ul>`;
+            data.calendar.slice(0, 10).forEach(evt => {
+                html += `<li>${evt.title || 'Untitled'} (${new Date(evt.start_date).toLocaleString()})</li>`;
+            });
+            html += `</ul></div>`;
+            
+            document.getElementById('app').innerHTML = html;
+        }).catch(err => {
+            document.getElementById('app').innerHTML = `<p style="color:red">Error loading data: ${err}</p>`;
+        });
+    </script>
+</body>
+</html>
